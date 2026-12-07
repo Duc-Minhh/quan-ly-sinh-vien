@@ -1,0 +1,83 @@
+body{
+    background: #f1f5f9;
+    margin: 0;
+    padding: 30px 15px;
+    color: #1e293b;
+}
+.container{
+    max-width: 1000px;
+    margin: auto;
+}
+.form-grid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+.card{
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    margin-bottom: 24px;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;;
+}
+.card-header{
+    background: #e0f2fe;
+    padding: 14px 20px;
+    font-weight: 600;
+    font-size: 25px;
+    color: #0f172a;
+    border-bottom: 1px solid #bae6fd;
+}
+.card-body{
+    font-size: 16px;
+    padding : 20px;
+}
+.form-group{
+    display: flex;
+    flex-direction: column;
+}
+input[type="text"], input[type="email"], input[type="date"]{
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    width: auto;
+}
+.form-submit{
+    display: flex;
+    justify-content: flex-end;
+    aligin-items: flex-end;
+}
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 9px;
+    text-decoration: none;
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-block;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.btn-submit{
+    background: #16a34a;
+}
+.btn-submit:hover{
+    background: #028413;
+}
+.toolbar{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e2e8f0;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.search-form{
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    max-width: 380px;
+}
