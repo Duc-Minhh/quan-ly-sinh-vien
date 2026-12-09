@@ -34,8 +34,21 @@ CREATE TABLE IF NOT EXISTS `sinh_vien` (
 
 -- Dumping data for table quan_ly_sinh_vien.sinh_vien: ~0 rows (approximately)
 INSERT INTO `sinh_vien` (`id`, `ma_sv`, `ho_ten`, `email`, `lop`, `ngay_sinh`, `ngay_tao`) VALUES
-	(1, '24A1001D0001', 'Nguyễn Văn An', 'an.nv@example.com', 'CNTT-K24A', '2006-05-12', '2026-12-07 03:49:44'),
-	(2, '24A1001D0002', 'Trần Thị Bình', 'binh.tt@example.com', 'CNTT-K24B', '2006-08-20', '2026-12-07 03:49:44');
+	(3, '24A1001D0003', 'Lê Hoàng Cường', 'cuong.lh@example.com', 'CNTT-K24A', '2006-01-15', '2026-12-07 03:49:44'),
+	(4, '24A1001D0004', 'Phạm Minh Dũng', 'dung.pm@example.com', 'CNTT-K24C', '2006-03-22', '2026-12-07 03:49:44'),
+	(5, '24A1001D0005', 'Hoàng Thị Dung', 'dung.ht@example.com', 'CNTT-K24B', '2006-11-04', '2026-12-07 03:49:44'),
+	(6, '24A1001D0006', 'Vũ Đức Em', 'em.vd@example.com', 'CNTT-K24A', '2006-07-19', '2026-12-07 03:49:44'),
+	(7, '24A1001D0007', 'Đặng Thị Giang', 'giang.dt@example.com', 'CNTT-K24C', '2006-09-30', '2026-12-07 03:49:44'),
+	(8, '24A1001D0008', 'Bùi Quang Hải', 'hai.bq@example.com', 'CNTT-K24B', '2006-02-14', '2026-12-07 03:49:44'),
+	(9, '24A1001D0009', 'Đỗ Thu Hằng', 'hang.dt@example.com', 'CNTT-K24A', '2006-12-01', '2026-12-07 03:49:44'),
+	(10, '24A1001D0010', 'Hồ Văn Hùng', 'hung.hv@example.com', 'CNTT-K24C', '2006-04-18', '2026-12-07 03:49:44'),
+	(11, '24A1001D0011', 'Ngô Thị Hương', 'huong.nt@example.com', 'CNTT-K24B', '2006-06-25', '2026-12-07 03:49:44'),
+	(12, '24A1001D0012', 'Dương Tuấn Kiệt', 'kiet.dt@example.com', 'CNTT-K24A', '2006-10-09', '2026-12-07 03:49:44'),
+	(13, '24A1001D0013', 'Lý Ngọc Lan', 'lan.ln@example.com', 'CNTT-K24C', '2006-08-11', '2026-12-07 03:49:44'),
+	(14, '24A1001D0014', 'Vương Quốc Minh', 'minh.vq@example.com', 'CNTT-K24B', '2006-03-07', '2026-12-07 03:49:44'),
+	(15, '24A1001D0015', 'Trịnh Thị Nga', 'nga.tt@example.com', 'CNTT-K24A', '2006-05-29', '2026-12-07 03:49:44'),
+	(16, '24A1001D0016', 'Phan Thanh Phong', 'phong.pt@example.com', 'CNTT-K24C', '2006-11-16', '2026-12-07 03:49:44'),
+	(17, '24A1001D0017', 'Tạ Thị Quỳnh', 'quynh.tt@example.com', 'CNTT-K24B', '2006-01-28', '2026-12-07 03:49:44');
 
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;

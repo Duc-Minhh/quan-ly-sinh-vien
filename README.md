@@ -4,11 +4,11 @@
 
 ## Chức năng chính
 
-- **Danh sách sinh viên:** Hiển thị thông tin mã sinh viên, họ tên, email, lớp, ngày sinh theo thứ tự `id` tăng dần.
+- **Danh sách sinh viên & phân trang:** Hiển thị thông tin mã sinh viên, họ tên, email, lớp, ngày sinh theo thứ tự `id` tăng dần, phân trang phía server (`LIMIT`/`OFFSET`, mặc định 10 bản ghi/trang) với thanh trang rút gọn (`1 ... 4 5 6 ... N`) để xử lý bảng dữ liệu lớn mượt mà.
 - **Thêm sinh viên mới:** Nhập trực tiếp trên trang chính (`index.php`), có kiểm tra dữ liệu đầu vào:
   - Bắt buộc nhập đủ 5 trường (`Mã sinh viên`, `Họ tên`, `Email`, `Lớp`, `Ngày sinh`).
   - Kiểm tra giới hạn độ dài ký tự theo cấu trúc bảng CSDL.
-  - Kiểm tra định dạng email và ngày sinh hợp lệ (`YYYY-MM-DD`, năm từ `1900` trở lên).
+  - Kiểm tra định dạng email và ngày sinh hợp lệ (`YYYY-MM-DD`, từ `1900-01-01` đến hiện tại, không nhận ngày ở tương lai).
   - Xử lý thông báo lỗi rõ ràng nếu trùng `ma_sv`.
 - **Tìm kiếm sinh viên:** Tìm theo mã sinh viên hoặc họ tên, có nút **Đặt lại** khi đang lọc.
 - **Sửa thông tin sinh viên:** Chỉnh sửa thông tin qua trang `sua.php?ma_sv=...`, hỗ trợ cập nhật cả mã sinh viên và kiểm tra trùng mã.

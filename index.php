@@ -53,8 +53,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['them_sv'])) {
     } elseif (mb_strlen($formValues['lop'], 'UTF-8') > 50) {
         $error = 'Lớp không được vượt quá 50 ký tự.';
     } else {
-        $date = DateTime::createFromFormat('Y-m-d', $formValues['ngay_sinh']);
-        if (!$date || $date->format('Y-m-d') !== $formValues['ngay_sinh'] || (int)$date->format('Y') < 1900) {
+        $date = DateTime::createFromFormat('!Y-m-d', $formValues['ngay_sinh']);
+        $today = new DateTime('today');
+        if (!$date || $date->format('Y-m-d') !== $formValues['ngay_sinh'] || (int)$date->format('Y') < 1900 || $date > $today) {
             $error = 'Ngày sinh không hợp lệ.';
         } else {
             try {
@@ -81,8 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['them_sv'])) {
     }
 }
 
-if (isset($_GET['xoa']) && isset($_GET['ma_sv'])) {
-    $maSvToDelete = trim((string)$_GET['ma_sv']);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['xoa_sv'])) {
+    $maSvToDelete = trim((string)($_POST['ma_sv'] ?? ''));
     if ($maSvToDelete === '') {
         header('Location: index.php?not_found=1');
         exit();
@@ -93,7 +94,16 @@ if (isset($_GET['xoa']) && isset($_GET['ma_sv'])) {
         $stmt->execute([$maSvToDelete]);
 
         if ($stmt->rowCount() > 0) {
-            header('Location: index.php?deleted=1');
+            $redirectParams = ['deleted' => 1];
+            $returnPage = max(1, (int)($_POST['page'] ?? 1));
+            if ($returnPage > 1) {
+                $redirectParams['page'] = $returnPage;
+            }
+            $returnKeyword = trim((string)($_POST['tim_kiem'] ?? ''));
+            if ($returnKeyword !== '') {
+                $redirectParams['tim_kiem'] = $returnKeyword;
+            }
+            header('Location: index.php?' . http_build_query($redirectParams));
         } else {
             header('Location: index.php?not_found=1');
         }
@@ -103,18 +113,44 @@ if (isset($_GET['xoa']) && isset($_GET['ma_sv'])) {
     }
 }
 
+$limit = 10;
+$page = max(1, (int)($_GET['page'] ?? 1));
 $keyword = trim((string)($_GET['tim_kiem'] ?? ''));
+
+$whereSql = '';
+$searchParams = [];
 if ($keyword !== '') {
     $escapedKeyword = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $keyword);
     $likeParam = "%{$escapedKeyword}%";
-    $stmt = $pdo->prepare(
-        "SELECT * FROM sinh_vien WHERE ma_sv LIKE ? ESCAPE '!' OR ho_ten LIKE ? ESCAPE '!' ORDER BY id ASC"
-    );
-    $stmt->execute([$likeParam, $likeParam]);
-} else {
-    $stmt = $pdo->query('SELECT * FROM sinh_vien ORDER BY id ASC');
+    $whereSql = " WHERE ma_sv LIKE ? ESCAPE '!' OR ho_ten LIKE ? ESCAPE '!'";
+    $searchParams = [$likeParam, $likeParam];
 }
+
+$countStmt = $pdo->prepare("SELECT COUNT(*) FROM sinh_vien{$whereSql}");
+$countStmt->execute($searchParams);
+$totalRecords = (int)$countStmt->fetchColumn();
+
+$totalPages = max(1, (int)ceil($totalRecords / $limit));
+$page = min($page, $totalPages);
+$offset = ($page - 1) * $limit;
+
+$stmt = $pdo->prepare("SELECT * FROM sinh_vien{$whereSql} ORDER BY id ASC LIMIT ? OFFSET ?");
+$paramIndex = 1;
+foreach ($searchParams as $param) {
+    $stmt->bindValue($paramIndex++, $param, PDO::PARAM_STR);
+}
+$stmt->bindValue($paramIndex++, $limit, PDO::PARAM_INT);
+$stmt->bindValue($paramIndex, $offset, PDO::PARAM_INT);
+$stmt->execute();
 $danhSach = $stmt->fetchAll();
+
+$buildPageUrl = static function (int $targetPage) use ($keyword): string {
+    $params = ['page' => $targetPage];
+    if ($keyword !== '') {
+        $params['tim_kiem'] = $keyword;
+    }
+    return 'index.php?' . http_build_query($params);
+};
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -158,7 +194,7 @@ $danhSach = $stmt->fetchAll();
                         </div>
                         <div class="form-group">
                             <label for="ngay_sinh">Ngày sinh <span class="required">*</span></label>
-                            <input type="date" id="ngay_sinh" name="ngay_sinh" required value="<?= htmlspecialchars($formValues['ngay_sinh'], ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="date" id="ngay_sinh" name="ngay_sinh" required min="1900-01-01" max="<?= date('Y-m-d') ?>" value="<?= htmlspecialchars($formValues['ngay_sinh'], ENT_QUOTES, 'UTF-8') ?>">
                         </div>
                         <div class="form-submit">
                             <button type="submit" name="them_sv" value="1" class="btn btn-submit">Thêm sinh viên</button>
@@ -204,7 +240,14 @@ $danhSach = $stmt->fetchAll();
                                     <td>
                                         <div class="actions">
                                             <a class="btn btn-edit" href="sua.php?ma_sv=<?= urlencode((string)$sv['ma_sv']) ?>">Sửa</a>
-                                            <a class="btn btn-delete" href="index.php?xoa=1&ma_sv=<?= urlencode((string)$sv['ma_sv']) ?>" onclick="return confirm('Bạn có chắc chắn muốn xóa sinh viên này?')">Xóa</a>
+                                            <form class="delete-form" action="index.php" method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn xóa sinh viên này?')">
+                                                <input type="hidden" name="ma_sv" value="<?= htmlspecialchars((string)$sv['ma_sv'], ENT_QUOTES, 'UTF-8') ?>">
+                                                <input type="hidden" name="page" value="<?= $page ?>">
+                                                <?php if ($keyword !== ''): ?>
+                                                    <input type="hidden" name="tim_kiem" value="<?= htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8') ?>">
+                                                <?php endif; ?>
+                                                <button type="submit" name="xoa_sv" value="1" class="btn btn-delete">Xóa</button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>
@@ -217,6 +260,47 @@ $danhSach = $stmt->fetchAll();
                     </tbody>
                 </table>
             </div>
+
+            <?php if ($totalRecords > 0): ?>
+                <div class="pagination-bar">
+                    <nav class="pagination" aria-label="Phân trang danh sách sinh viên">
+                        <?php if ($page > 1): ?>
+                            <a class="page-link" aria-label="Trang trước" href="<?= htmlspecialchars($buildPageUrl($page - 1), ENT_QUOTES, 'UTF-8') ?>">&lsaquo;</a>
+                        <?php else: ?>
+                            <span class="page-link disabled" aria-disabled="true">&lsaquo;</span>
+                        <?php endif; ?>
+
+                        <a class="page-link <?= $page === 1 ? 'active' : '' ?>" href="<?= htmlspecialchars($buildPageUrl(1), ENT_QUOTES, 'UTF-8') ?>">1</a>
+
+                        <?php if ($totalPages > 1): ?>
+                            <?php
+                            $startPage = max(2, $page - 2);
+                            $endPage = min($totalPages - 1, $page + 2);
+                            ?>
+
+                            <?php if ($startPage > 2): ?>
+                                <span class="page-ellipsis">...</span>
+                            <?php endif; ?>
+
+                            <?php for ($i = $startPage; $i <= $endPage; $i++): ?>
+                                <a class="page-link <?= $i === $page ? 'active' : '' ?>" href="<?= htmlspecialchars($buildPageUrl($i), ENT_QUOTES, 'UTF-8') ?>"><?= number_format($i, 0, ',', '.') ?></a>
+                            <?php endfor; ?>
+
+                            <?php if ($endPage < $totalPages - 1): ?>
+                                <span class="page-ellipsis">...</span>
+                            <?php endif; ?>
+
+                            <a class="page-link <?= $page === $totalPages ? 'active' : '' ?>" href="<?= htmlspecialchars($buildPageUrl($totalPages), ENT_QUOTES, 'UTF-8') ?>"><?= number_format($totalPages, 0, ',', '.') ?></a>
+                        <?php endif; ?>
+
+                        <?php if ($page < $totalPages): ?>
+                            <a class="page-link" aria-label="Trang sau" href="<?= htmlspecialchars($buildPageUrl($page + 1), ENT_QUOTES, 'UTF-8') ?>">&rsaquo;</a>
+                        <?php else: ?>
+                            <span class="page-link disabled" aria-disabled="true">&rsaquo;</span>
+                        <?php endif; ?>
+                    </nav>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 </body>

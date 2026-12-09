@@ -52,8 +52,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (mb_strlen($formValues['lop'], 'UTF-8') > 50) {
         $error = 'Lớp không được vượt quá 50 ký tự.';
     } else {
-        $date = DateTime::createFromFormat('Y-m-d', $formValues['ngay_sinh']);
-        if (!$date || $date->format('Y-m-d') !== $formValues['ngay_sinh'] || (int)$date->format('Y') < 1900) {
+        $date = DateTime::createFromFormat('!Y-m-d', $formValues['ngay_sinh']);
+        $today = new DateTime('today');
+        if (!$date || $date->format('Y-m-d') !== $formValues['ngay_sinh'] || (int)$date->format('Y') < 1900 || $date > $today) {
             $error = 'Ngày sinh không hợp lệ.';
         } else {
             try {
@@ -125,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="card">
             <div class="card-header">Cập nhật thông tin sinh viên (<?= htmlspecialchars($originalMaSv, ENT_QUOTES, 'UTF-8') ?>)</div>
             <div class="card-body">
-                <form action="sua.php?ma_sv=<?= urlencode($originalMaSv) ?>" method="POST">
+                <form action="sua.php" method="POST">
                     <input type="hidden" name="id" value="<?= (int)$studentId ?>">
                     <input type="hidden" name="ma_sv_goc" value="<?= htmlspecialchars($originalMaSv, ENT_QUOTES, 'UTF-8') ?>">
                     <div class="form-grid">
@@ -147,7 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                         <div class="form-group">
                             <label for="ngay_sinh">Ngày sinh <span class="required">*</span></label>
-                            <input type="date" id="ngay_sinh" name="ngay_sinh" required value="<?= htmlspecialchars($formValues['ngay_sinh'], ENT_QUOTES, 'UTF-8') ?>">
+                            <input type="date" id="ngay_sinh" name="ngay_sinh" required min="1900-01-01" max="<?= date('Y-m-d') ?>" value="<?= htmlspecialchars($formValues['ngay_sinh'], ENT_QUOTES, 'UTF-8') ?>">
                         </div>
                         <div class="form-submit">
                             <a href="index.php" class="btn btn-cancel">Quay lại</a>
