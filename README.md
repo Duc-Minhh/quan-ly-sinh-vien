@@ -4,7 +4,7 @@
 
 ## Chức năng chính
 
-- **Danh sách sinh viên & phân trang:** Hiển thị thông tin mã sinh viên, họ tên, email, lớp, ngày sinh theo thứ tự `id` tăng dần, phân trang phía server (`LIMIT`/`OFFSET`, mặc định 10 bản ghi/trang) với thanh trang rút gọn (`1 ... 4 5 6 ... N`) để xử lý bảng dữ liệu lớn mượt mà.
+- **Danh sách sinh viên & phân trang:** Hiển thị thông tin mã sinh viên, họ tên, email, lớp, ngày sinh theo thứ tự mã sinh viên (`ma_sv`) tăng dần, phân trang phía server (`LIMIT`/`OFFSET`, mặc định 10 bản ghi/trang) với thanh trang rút gọn (`1 ... 4 5 6 ... N`) để xử lý bảng dữ liệu lớn mượt mà.
 - **Thêm sinh viên mới:** Nhập trực tiếp trên trang chính (`index.php`), có kiểm tra dữ liệu đầu vào:
   - Bắt buộc nhập đủ 5 trường (`Mã sinh viên`, `Họ tên`, `Email`, `Lớp`, `Ngày sinh`).
   - Kiểm tra giới hạn độ dài ký tự theo cấu trúc bảng CSDL.

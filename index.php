@@ -134,7 +134,7 @@ $totalPages = max(1, (int)ceil($totalRecords / $limit));
 $page = min($page, $totalPages);
 $offset = ($page - 1) * $limit;
 
-$stmt = $pdo->prepare("SELECT * FROM sinh_vien{$whereSql} ORDER BY id ASC LIMIT ? OFFSET ?");
+$stmt = $pdo->prepare("SELECT * FROM sinh_vien{$whereSql} ORDER BY ma_sv ASC LIMIT ? OFFSET ?");
 $paramIndex = 1;
 foreach ($searchParams as $param) {
     $stmt->bindValue($paramIndex++, $param, PDO::PARAM_STR);
