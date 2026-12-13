@@ -54,23 +54,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $date = DateTime::createFromFormat('!Y-m-d', $formValues['ngay_sinh']);
         $today = new DateTime('today');
-        if (!$date || $date->format('Y-m-d') !== $formValues['ngay_sinh'] || (int)$date->format('Y') < 1900 || $date > $today) {
+        if (!$date || $date->format('Y-m-d') !== $formValues['ngay_sinh'] || (int)$date->format('Y') < 1900 || $date > $today || (int)$today->diff($date)->y < 18) {
             $error = 'Ngày sinh không hợp lệ.';
         } else {
             try {
-                $stmt = $pdo->prepare(
-                    'UPDATE sinh_vien SET ma_sv = ?, ho_ten = ?, email = ?, lop = ?, ngay_sinh = ? WHERE id = ?'
+                $checkStmt = $pdo->prepare(
+                    "SELECT ma_sv, email FROM sinh_vien WHERE (ma_sv = ? OR email = ?) AND id != ? LIMIT 1"
                 );
-                $stmt->execute([
-                    $formValues['ma_sv'],
-                    $formValues['ho_ten'],
-                    $formValues['email'],
-                    $formValues['lop'],
-                    $formValues['ngay_sinh'],
-                    $studentId,
-                ]);
-                header('Location: index.php?updated=1');
-                exit();
+                $checkStmt->execute([$formValues['ma_sv'], $formValues['email'], $studentId]);
+                $existingStudent = $checkStmt->fetch();
+                if($existingStudent) {
+                    if ($existingStudent['ma_sv'] === $formValues['ma_sv']) {
+                        $error = 'Mã sinh viên đã tồn tại. Vui lòng sử dụng mã khác.';
+                    } elseif ($existingStudent['email'] === $formValues['email']) {
+                        $error = 'Email đã tồn tại. Vui lòng sử dụng email khác.';
+                    }
+                } else {
+                    $stmt = $pdo->prepare(
+                        'UPDATE sinh_vien SET ma_sv = ?, ho_ten = ?, email = ?, lop = ?, ngay_sinh = ? WHERE id = ?'
+                    );
+                    $stmt->execute([
+                        $formValues['ma_sv'],
+                        $formValues['ho_ten'],
+                        $formValues['email'],
+                        $formValues['lop'],
+                        $formValues['ngay_sinh'],
+                        $studentId
+                    ]);
+                    header('Location: index.php?updated=1');
+                    exit();
+                }
             } catch (PDOException $e) {
                 if ((string)$e->getCode() === '23000') {
                     $error = 'Mã sinh viên đã tồn tại. Vui lòng sử dụng mã khác.';

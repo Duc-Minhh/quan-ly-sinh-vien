@@ -59,18 +59,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['them_sv'])) {
             $error = 'Ngày sinh không hợp lệ.';
         } else {
             try {
-                // $stmt = $pdo->prepare(
-                //     'INSERT INTO sinh_vien (ma_sv, ho_ten, email, lop, ngay_sinh) VALUES (?, ?, ?, ?, ?)'
-                // );
-                // $stmt->execute([
-                //     $formValues['ma_sv'],
-                //     $formValues['ho_ten'],
-                //     $formValues['email'],
-                //     $formValues['lop'],
-                //     $formValues['ngay_sinh'],
-                // ]);
-                // header('Location: index.php?added=1');
-                // exit();
                 $checkStmt = $pdo->prepare(
                     "SELECT ma_sv, email FROM sinh_vien WHERE ma_sv = ? OR email = ? LIMIT 1"
                 );
