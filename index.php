@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['them_sv'])) {
                 // header('Location: index.php?added=1');
                 // exit();
                 $checkStmt = $pdo->prepare(
-                    "SELECT ma_sv, email FORM sinh_vien WHERE ma_sv = ? OR email = ? LIMIT 1"
+                    "SELECT ma_sv, email FROM sinh_vien WHERE ma_sv = ? OR email = ? LIMIT 1"
                 );
                 $checkStmt->execute([$formValues['ma_sv'], $formValues['email']]);
                 $existingStudent = $checkStmt->fetch();
